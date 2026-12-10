@@ -6,10 +6,8 @@
   <meta name="description" content="뱀피르 보스 레이드 및 4줄 HP 페이즈(노랑, 주황, 빨강, 보라) 실시간 구간 타이머와 최종 예상 컷 시각을 자동 계산하는 웹 계산기입니다." />
   <title>보스 페이즈 계산기 @Love</title>
 
-  <!-- ▼ 구글 애드센스 소유권 확인 및 자동 광고 스크립트 (본인 pub-ID로 교체하세요) ▼ -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2656445115530013"
        crossorigin="anonymous"></script>
-  <!-- ▲ 구글 애드센스 스크립트 끝 ▲ -->
 
   <style>
     :root {
@@ -96,6 +94,14 @@
       font-weight: 700;
       color: var(--fg-muted);
       margin-top: 4px;
+    }
+
+    .lbl-phase-countdown {
+      font-family: "Consolas", "Malgun Gothic", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 6px;
     }
 
     /* 2. 예상 컷 시간 표시 패널 */
@@ -219,7 +225,7 @@
       background-color: #51546b;
     }
 
-    /* 6. 애드센스 심사 및 사용자 안내 섹션 */
+    /* 6. 계산기 사용 안내 및 공략 가이드 섹션 */
     .guide-section {
       background-color: var(--bg-top);
       border-radius: 12px;
@@ -274,6 +280,7 @@
       <div id="lblNow" class="lbl-now">현재 시각: 00:00:00</div>
       <div id="lblElapsed" class="lbl-elapsed">00:00.00</div>
       <div id="lblCountdown" class="lbl-countdown">예상 컷 카운트다운: 대기 중</div>
+      <div id="lblPhaseCountdown" class="lbl-phase-countdown">다음 페이즈까지: 대기 중</div>
     </div>
 
     <!-- 2. 예상 컷 시간 패널 -->
@@ -307,7 +314,7 @@
       <ul>
         <li><strong>1단계 - 노랑 (트라이 시작):</strong> 보스 전투 개시와 동시에 첫 번째 버튼을 누르면 전체 경과 타이머가 작동합니다. (PC 키보드 숫자 <code>1</code> 키 지원)</li>
         <li><strong>2~4단계 - 구간별 컷 기록:</strong> 노랑, 주황, 빨강 체력 줄이 깎여 다음 페이즈로 전환될 때마다 해당 버튼을 순서대로 누릅니다. (숫자 <code>2</code>, <code>3</code>, <code>4</code> 키 지원)</li>
-        <li><strong>실시간 예상 컷 카운트다운:</strong> 1페이즈(노랑) 돌파 직후부터 줄당 평균 소요 시간을 산출하여 최종 클리어까지 남은 시간을 초록색 카운트다운(<code>-</code>)으로 표시하며, 예상 시간을 초과할 경우 빨간색(<code>+</code>)으로 전환됩니다.</li>
+        <li><strong>실시간 예상 컷 카운트다운:</strong> 1페이즈(노랑) 돌파 직후부터 줄당 평균 소요 시간을 산출하여 최종 클리어까지 남은 시간과 다음 페이즈 전환까지 남은 시간을 실시간으로 표시하며, 예상 시간을 초과할 경우 빨간색(<code>+</code>)으로 전환됩니다.</li>
         <li><strong>5단계 - 보스 클리어 및 기록 공유:</strong> 최종 보라 줄이 끝나면 보스 클리어 버튼을 눌러 전체 소요 시간과 예상 대비 단축·초과 시간을 확정하고, 상단의 <strong>기록 복사</strong> 버튼으로 공대 및 길드 채널에 공유할 수 있습니다.</li>
       </ul>
 
@@ -326,11 +333,11 @@
 
   <script>
     const phases = [
-      { name: "노랑 (트라이 시작)", bg: "#f9e2af", fg: "#11111b", clearedBars: 0 },
-      { name: "주황 (노랑 컷)", bg: "#fab387", fg: "#11111b", clearedBars: 1 },
-      { name: "빨강 (주황 컷)", bg: "#f38ba8", fg: "#11111b", clearedBars: 2 },
-      { name: "보라 (빨강 컷)", bg: "#cba6f7", fg: "#11111b", clearedBars: 3 },
-      { name: "보스 클리어!", bg: "#a6e3a1", fg: "#11111b", clearedBars: 4 }
+      { name: "노랑 (트라이 시작)", shortName: "노랑", bg: "#f9e2af", fg: "#11111b", clearedBars: 0 },
+      { name: "주황 (노랑 컷)", shortName: "주황", bg: "#fab387", fg: "#11111b", clearedBars: 1 },
+      { name: "빨강 (주황 컷)", shortName: "빨강", bg: "#f38ba8", fg: "#11111b", clearedBars: 2 },
+      { name: "보라 (빨강 컷)", shortName: "보라", bg: "#cba6f7", fg: "#11111b", clearedBars: 3 },
+      { name: "보스 클리어!", shortName: "보스 클리어", bg: "#a6e3a1", fg: "#11111b", clearedBars: 4 }
     ];
 
     const phaseLabelMap = {
@@ -344,12 +351,14 @@
     let lastPhaseTime = null;
     let startDate = null;
     let estTotalSec = null;
+    let avgPerBarSec = null;
     let isRunning = false;
     let currentStep = 0;
 
     const lblNow = document.getElementById("lblNow");
     const lblElapsed = document.getElementById("lblElapsed");
     const lblCountdown = document.getElementById("lblCountdown");
+    const lblPhaseCountdown = document.getElementById("lblPhaseCountdown");
     const lblPredCut = document.getElementById("lblPredCut");
     const lblPredTotal = document.getElementById("lblPredTotal");
     const btnGroup = document.getElementById("btnGroup");
@@ -420,11 +429,14 @@
         lastPhaseTime = nowPerf;
         startDate = nowDt;
         estTotalSec = null;
+        avgPerBarSec = null;
         isRunning = true;
         currentStep = 1;
 
         lblCountdown.textContent = "예상 컷 카운트다운: 1페이즈 측정 중...";
         lblCountdown.style.color = "var(--fg-muted)";
+        lblPhaseCountdown.textContent = "다음 페이즈(주황)까지: 1페이즈 측정 중...";
+        lblPhaseCountdown.style.color = "var(--fg-muted)";
 
         appendLog(`▶ [노랑 스타트] 시작 시각: ${formatTimeHMSms(nowDt)}`, "highlight");
         appendLog("--------------------------------------------");
@@ -441,12 +453,12 @@
 
         const cleared = phases[idx].clearedBars;
         if (cleared < 4) {
-          const avgPerBar = totalElapsed / cleared;
-          estTotalSec = avgPerBar * 4;
+          avgPerBarSec = totalElapsed / cleared;
+          estTotalSec = avgPerBarSec * 4;
           const estCutDt = new Date(startDate.getTime() + estTotalSec * 1000);
 
           lblPredCut.textContent = `예상 최종 컷 시각: ${formatTimeHMS(estCutDt)}`;
-          lblPredTotal.textContent = `예상 총 소요 시간: ${formatDuration(estTotalSec)} (줄당 평균 ${avgPerBar.toFixed(2)}초)`;
+          lblPredTotal.textContent = `예상 총 소요 시간: ${formatDuration(estTotalSec)} (줄당 평균 ${avgPerBarSec.toFixed(2)}초)`;
           appendLog(`   └ 예상 컷: ${formatTimeHMS(estCutDt)} (총 ${formatDuration(estTotalSec)})`);
         } else {
           isRunning = false;
@@ -467,6 +479,9 @@
             }
           }
 
+          lblPhaseCountdown.textContent = "모든 페이즈 돌파 완료!";
+          lblPhaseCountdown.style.color = "var(--green)";
+
           appendLog("============================================", "cut");
           appendLog(`★ 보스 클리어 ! 총 소요 시간: ${formatDuration(totalElapsed)} ★`, "cut");
         }
@@ -483,6 +498,7 @@
       lastPhaseTime = null;
       startDate = null;
       estTotalSec = null;
+      avgPerBarSec = null;
       isRunning = false;
       currentStep = 0;
 
@@ -490,6 +506,8 @@
       lblElapsed.style.color = "var(--blue)";
       lblCountdown.textContent = "예상 컷 카운트다운: 대기 중";
       lblCountdown.style.color = "var(--fg-muted)";
+      lblPhaseCountdown.textContent = "다음 페이즈까지: 대기 중";
+      lblPhaseCountdown.style.color = "var(--cyan)";
       lblPredCut.textContent = "예상 최종 컷 시각: 대기 중";
       lblPredCut.style.color = "var(--yellow)";
       lblPredTotal.textContent = "예상 총 소요 시간: -";
@@ -527,17 +545,32 @@
       lblNow.textContent = `현재 시각: ${formatTimeHMS(now)}`;
 
       if (isRunning && startTime !== null) {
-        const elapsed = performance.now() / 1000 - startTime;
+        const nowPerf = performance.now() / 1000;
+        const elapsed = nowPerf - startTime;
         lblElapsed.textContent = formatDuration(elapsed);
 
-        if (estTotalSec !== null) {
-          const diff = estTotalSec - elapsed;
-          if (diff >= 0) {
-            lblCountdown.style.color = diff <= 30 ? "var(--yellow)" : "var(--green)";
-            lblCountdown.textContent = `예상 컷까지: -${formatDuration(diff)}`;
+        if (estTotalSec !== null && avgPerBarSec !== null) {
+          // 1) 전체 보스 컷 카운트다운
+          const totalDiff = estTotalSec - elapsed;
+          if (totalDiff >= 0) {
+            lblCountdown.style.color = totalDiff <= 30 ? "var(--yellow)" : "var(--green)";
+            lblCountdown.textContent = `예상 컷까지: -${formatDuration(totalDiff)}`;
           } else {
             lblCountdown.style.color = "var(--red)";
-            lblCountdown.textContent = `예상 컷 초과: +${formatDuration(Math.abs(diff))}`;
+            lblCountdown.textContent = `예상 컷 초과: +${formatDuration(Math.abs(totalDiff))}`;
+          }
+
+          // 2) 현재 페이즈 -> 다음 페이즈 전환 카운트다운
+          const currentPhaseElapsed = nowPerf - lastPhaseTime;
+          const phaseDiff = avgPerBarSec - currentPhaseElapsed;
+          const nextPhaseName = phases[currentStep] ? phases[currentStep].shortName : "다음 페이즈";
+
+          if (phaseDiff >= 0) {
+            lblPhaseCountdown.style.color = phaseDiff <= 15 ? "var(--yellow)" : "var(--cyan)";
+            lblPhaseCountdown.textContent = `다음 페이즈(${nextPhaseName})까지: -${formatDuration(phaseDiff)}`;
+          } else {
+            lblPhaseCountdown.style.color = "var(--red)";
+            lblPhaseCountdown.textContent = `다음 페이즈(${nextPhaseName}) 초과: +${formatDuration(Math.abs(phaseDiff))}`;
           }
         }
       }
