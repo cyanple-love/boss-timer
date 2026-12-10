@@ -39,20 +39,20 @@
       display: flex;
       justify-content: center;
       min-height: 100vh;
-      padding: 12px;
+      padding: 16px;
     }
 
     .container {
       width: 100%;
-      max-width: 460px;
+      max-width: 640px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
     .header-title {
       text-align: center;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--fg-muted);
       letter-spacing: 0.5px;
@@ -62,68 +62,68 @@
     /* 1. 상단 시계 및 타이머 패널 */
     .top-panel {
       background-color: var(--bg-top);
-      border-radius: 10px;
-      padding: 14px 12px;
+      border-radius: 12px;
+      padding: 20px 16px;
       text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
     }
 
     .lbl-now {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--fg-main);
     }
 
     .lbl-elapsed {
       font-family: "Consolas", "Courier New", monospace;
-      font-size: 40px;
+      font-size: 48px;
       font-weight: 700;
       color: var(--blue);
-      margin: 4px 0 2px;
+      margin: 6px 0 4px;
       letter-spacing: 1px;
     }
 
     .lbl-countdown {
       font-family: "Consolas", "Malgun Gothic", monospace;
-      font-size: 17px;
+      font-size: 20px;
       font-weight: 700;
       color: var(--fg-muted);
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
     /* 2. 예상 컷 시간 표시 패널 */
     .pred-panel {
       background-color: var(--bg-pred);
-      border-radius: 10px;
-      padding: 11px 12px;
+      border-radius: 12px;
+      padding: 14px 16px;
       text-align: center;
     }
 
     .lbl-pred-cut {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
       color: var(--yellow);
     }
 
     .lbl-pred-total {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--fg-sub);
-      margin-top: 4px;
+      margin-top: 5px;
     }
 
     /* 3. 페이즈 버튼 영역 */
     .btn-group {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 10px;
     }
 
     .phase-btn {
       width: 100%;
       border: none;
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-size: 15px;
+      border-radius: 10px;
+      padding: 15px 16px;
+      font-size: 16px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -153,7 +153,7 @@
     }
 
     .log-title {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--fg-muted);
     }
@@ -163,8 +163,8 @@
       color: var(--cyan);
       border: none;
       border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 6px 12px;
+      font-size: 13px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -177,13 +177,13 @@
 
     .log-box {
       background-color: var(--bg-log);
-      border-radius: 10px;
-      padding: 12px;
-      height: 230px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      height: 400px;
       overflow-y: auto;
       font-family: "Consolas", "Malgun Gothic", monospace;
-      font-size: 12.5px;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-all;
     }
@@ -199,13 +199,13 @@
       background-color: var(--bg-disabled);
       color: var(--red);
       border: none;
-      border-radius: 8px;
-      padding: 11px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       transition: background-color 0.15s ease;
     }
 
